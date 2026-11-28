@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import Register from "./components/auth/Register";
 import Login from "./components/auth/Login";
 import Home from "./Pages/Home";
@@ -10,13 +10,15 @@ import { Toaster } from "react-hot-toast";
 function App() {
   return (
     <Router>
-      <Navbar />
       <Toaster position="top-right" />
-      <div className="container mx-auto p-4">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
         <Routes>
           {/* <Route path="/" element={<Home />} /> */}
-          <Route path="/register" element={<Register />} />
           <Route path="/" element={<Login />} />
+          <Route path="/signup" element={<Register />} />
+          {/* Old / guessable addresses */}
+          <Route path="/register" element={<Navigate to="/signup" replace />} />
+          <Route path="/login" element={<Navigate to="/" replace />} />
 
           {/* Protected route */}
           <Route element={<PrivateRoute />}>

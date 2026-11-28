@@ -1,60 +1,69 @@
-import React, { useState } from "react";
-import { API } from "../../api";
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
+import { API } from "../../api";
+import AuthLayout, { authInput, PasswordInput } from "./AuthLayout";
+
+const DEMO = { email: "demo@gmail.com", password: "demo@123" };
 
 function Login() {
   const [form, setForm] = useState({ email: "", password: "" });
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
-
-  const handleChange = (e) =>
-    setForm({ ...form, [e.target.name]: e.target.value });
+  const bind = (k) => ({ name: k, value: form[k], onChange: (e) => setForm({ ...form, [k]: e.target.value }) });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setBusy(true);
     try {
-      const { data } = await API.post("/users/login", form);
+      const { data } = await API.post("/users/login", { ...form, email: form.email.trim() });
       localStorage.setItem("token", data.accessToken);
-      toast.success("Login successful!");
+      toast.success("Welcome back!");
       navigate("/dashboard");
     } catch (err) {
-      toast.error(err.response?.data?.message || "Login failed");
+      toast.error(err.response?.data?.msg || (err.response ? "Login failed" : "Can't reach the server. Please try again."));
+      setBusy(false);
     }
   };
 
   return (
-   <div className="flex flex-col gap-4">
-   <div className="text-center mt-10">
-      <h1 className="text-4xl font-bold text-blue-600 mb-2">Welcome to MyContacts App</h1>
-      <p className="text-gray-600">Create and manage your personal contact list securely.</p>
-    </div>
-    <div className="max-w-md mx-auto bg-white p-6 rounded-lg shadow">
-      <h2 className="text-2xl font-semibold mb-4 text-center">Login</h2>
-      <form onSubmit={handleSubmit} className="space-y-3">
-        <input
-          name="email"
-          placeholder="Email"
-          onChange={handleChange}
-          className="w-full border p-2 rounded"
-        />
-        <input
-          name="password"
-          type="password"
-          placeholder="Password"
-          onChange={handleChange}
-          className="w-full border p-2 rounded"
-        />
-        <button className="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700">
-          Login
+    <AuthLayout
+      title="Welcome back"
+      subtitle="Log in to manage your contacts."
+      footer={
+        <>
+          New here?{" "}
+          <Link to="/signup" className="font-medium text-blue-600 hover:text-blue-800">
+            Create an account
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <label className="block text-sm">
+          <span className="mb-1.5 block font-medium text-slate-700">Email</span>
+          <input type="email" required autoFocus autoComplete="email" placeholder="you@example.com" className={authInput} {...bind("email")} />
+        </label>
+        <label className="block text-sm">
+          <span className="mb-1.5 block font-medium text-slate-700">Password</span>
+          <PasswordInput show={show} onToggle={() => setShow(!show)} required autoComplete="current-password" {...bind("password")} />
+        </label>
+        <button type="submit" disabled={busy} className="w-full rounded-lg bg-blue-600 py-2.5 font-medium text-white hover:bg-blue-700 disabled:opacity-60">
+          {busy ? "Logging in…" : "Log in"}
         </button>
       </form>
-    </div>
-    <div className="max-w-md mx-auto bg-white p-6 rounded-lg shadow">
-        <h4 className="text-xl font-semibold mb-4 text-center">Demo Login Details</h4>
-        <p className="text-gray-600">Email: demo@gmail.com</p>
-        <p className="text-gray-600">Password: demo@123</p>
-    </div>
-   </div>
+
+      <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm">
+        <p className="font-medium text-slate-700">Just looking around?</p>
+        <p className="mt-1 text-slate-500">
+          Demo account: <span className="font-mono text-slate-700">{DEMO.email}</span> / <span className="font-mono text-slate-700">{DEMO.password}</span>
+        </p>
+        <button type="button" onClick={() => setForm(DEMO)} className="mt-2 font-medium text-blue-600 hover:text-blue-800">
+          Fill in demo details
+        </button>
+      </div>
+    </AuthLayout>
   );
 }
 

@@ -1,16 +1,28 @@
-# React + Vite
+# MyContacts (frontend)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A contacts manager: register, log in, then add, edit and delete your contacts. Built with React, Vite, Tailwind CSS and React Router; talks to the MyContacts Node.js/Express API (hosted on Render) through Axios with a JWT.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Search across name, email, phone (any format), company, notes and tags
+- Filters: favorites, upcoming birthdays (30 days), "catch up" (not contacted in 90 days), relationship, company, city and tags
+- Sort by name, recently added/updated, next birthday or longest since last contact
+- Stats at the top (click one to filter), CSV export of the contacts shown
+- Per contact: two phones, website, LinkedIn, relationship, birthday, address, tags, notes and last-contacted date
+- Tap-to-call / tap-to-email, copy buttons, one-click "Contacted today" and favorite toggle
 
-## React Compiler
+## Run locally
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # production build in dist/
+```
 
-## Expanding the ESLint configuration
+The API address is set in `src/api.js`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Deploy (Vercel)
+
+Import the repo and keep the Vite defaults. `vercel.json` sends every path to `index.html`, so refreshing `/dashboard` works instead of showing a 404.
+
+Note: the API runs on Render's free plan, so the first request after a while can take ~30 seconds while it wakes up.
